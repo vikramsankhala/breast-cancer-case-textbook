@@ -1,0 +1,7 @@
+resources: [../../base]
+namespace: monday-staging
+images:
+  - name: ghcr.io/example/mondaylist
+    newTag: 1.1.0-rc1
+replicas:
+  - { name: monday-api, count: 1 }

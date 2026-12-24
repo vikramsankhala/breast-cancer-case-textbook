@@ -1,0 +1,3 @@
+fixed:    red does not mean cured. The entry deadline is 11 March 2027
+sentence: The entry deadline is 11 March 2027. The final deadline is 18 March 2027.
+semantic: ['Censored means follow-up stopped early. Censored does not mean cured.', 'The entry deadline is 11 March 2027. The final deadline is 18 March 2027.']

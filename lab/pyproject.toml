@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mondaylist"
+version = "1.0.0"
+description = "Weekly risk ranking on made-up patients"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi", "faiss-cpu", "httpx", "lifelines", "numpy", "pandas<3", "pyarrow",
+  "psycopg2-binary", "pydantic>=2", "pyjwt", "pyyaml", "rank-bm25", "sqlalchemy>=2", "uvicorn",
+]
+
+[project.optional-dependencies]
+dev = ["mypy", "pandas-stubs", "pytest", "pytest-cov", "ruff", "types-PyYAML"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 96
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

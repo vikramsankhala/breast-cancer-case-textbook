@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+    volumes: ["db:/var/lib/postgresql/data"]
+    networks: [back]
+  api:
+    build: { context: ., dockerfile: deploy/Dockerfile }
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:${POSTGRES_PASSWORD}@db/postgres
+      JWT_SECRET: ${JWT_SECRET:?set it in .env}
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["8000:8000"]
+    networks: [back]
+volumes: { db: {} }
+networks: { back: {} }

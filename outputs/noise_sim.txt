@@ -1,0 +1,4 @@
+lockbox, 15%  n=  170 score 0.663 ± 0.032   true gain 0.016 ± 0.015
+lockbox, 20%  n=  230 score 0.661 ± 0.028   true gain 0.015 ± 0.014
+all           n= 1146 score 0.664 ± 0.013   true gain 0.014 ± 0.005
+public board, 201 registry and 121 trial patients: ± 0.023

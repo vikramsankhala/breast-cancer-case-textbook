@@ -1,0 +1,10 @@
++----------+---+----+
+|patient_id|day|ecog|
++----------+---+----+
+|      Asha|  0|   0|
+|     Leela| 56|   3|
+|     Meera|  0|   1|
++----------+---+----+
+
+silver rows now: 4
+silver rows in version 0: 3

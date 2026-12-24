@@ -1,0 +1,13 @@
+- [ ] Confirm you are using the submitted notebook version.
+- [ ] Confirm Section 4.1 features ONLY are enabled.
+- [ ] Confirm Section 4.2 is OFF unless you intentionally want the experimental file.
+- [ ] Run OOF evaluation and record C-index + CI.
+- [ ] Check for leakage: no feature uses a row after day 99, and nothing was fitted on held-out patients.
+- [ ] If you enable trajectories, re-run the audit and confirm that it catches a planted bad row.
+- [ ] Record the score on the trial stand-in too.
+- [ ] Refit on full training data.
+- [ ] Predict test risks.
+- [ ] Verify `submission.csv` against the test file that was loaded: IDs, no NaNs, columns `USUBJID,prediction`.
+- [ ] Run the notebook with internet off, and note the time it takes.
+- [ ] Label the file clearly: `submission_4.1_only` vs `submission_4.2_experimental`.
+- [ ] Never submit the experimental file by accident.

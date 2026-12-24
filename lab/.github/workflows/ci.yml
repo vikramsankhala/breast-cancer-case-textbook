@@ -1,0 +1,33 @@
+name: ci
+on:
+  pull_request:
+  push: { branches: [main] }
+  schedule: [{ cron: "30 1 * * *" }]   # nightly, in UTC
+permissions: { contents: read }
+jobs:
+  quality:
+    uses: ./.github/workflows/quality.yml
+  image:
+    needs: quality
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/Dockerfile
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+  production:
+    needs: image
+    runs-on: ubuntu-latest
+    environment: production   # a named person must approve here
+    steps:
+      - run: echo "Deploy ${{ github.sha }} to the cluster"

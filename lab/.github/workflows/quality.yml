@@ -1,0 +1,35 @@
+name: quality
+on:
+  workflow_call:        # other workflows can reuse this one
+    inputs:
+      min-coverage: { type: number, default: 90 }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "${{ matrix.python }}", cache: pip }
+      - run: pip install -e ".[dev]"
+      - run: ruff format --check . && ruff check .
+      - run: mypy src
+      - name: Tests, including the retrieval gate
+        run: pytest --cov=mondaylist --cov-report=html --cov-fail-under=${{ inputs.min-coverage }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "coverage-${{ matrix.python }}", path: htmlcov }
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install bandit pip-audit
+      - run: bandit -q -r src
+      # Pillow has no fix yet. The flaw needs a crafted image file, and we open none.
+      # Remove this line as soon as a fixed version is out.
+      - run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940

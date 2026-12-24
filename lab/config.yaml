@@ -1,0 +1,4 @@
+cutoff_day: 99
+min_rows: 50
+database_url: sqlite:///monday.db
+output_dir: out

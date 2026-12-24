@@ -1,0 +1,3 @@
+chain: Follow-up ended before the event.
+agent: There are 6 usable pairs. (4 messages kept)
+agent: You asked about usable pairs. (6 messages kept)

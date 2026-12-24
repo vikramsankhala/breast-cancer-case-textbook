@@ -1,0 +1,3 @@
+top took 0.0 s
+Leela | busy: wait, then retry
+2 patients, n = 2

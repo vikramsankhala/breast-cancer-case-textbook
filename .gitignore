@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+*.db
+out/
+.coverage
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+.DS_Store

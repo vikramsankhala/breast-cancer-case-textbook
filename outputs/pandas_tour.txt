@@ -1,0 +1,33 @@
+1. groupby: several answers per group
+         patients  progressed
+N_SITES                      
+1              65        0.55
+2              81        0.59
+3              66        0.79
+4              88        0.78
+
+2. pivot: long diary to wide table, gaps become NaN
+ECOGDAY    0    28   56   84
+USUBJID                     
+SYN00000  0.0  0.0  0.0  0.0
+SYN00001  0.0  NaN  0.0  NaN
+SYN00002  0.0  0.0  1.0  1.0
+missing per day: {0: 0, 28: 83, 56: 77, 84: 81}
+
+3. multi-index: select by patient, then by day
+0 | (219, 1)
+
+4. resample and rolling: weekly averages, then a two-week mean
+date
+2027-01-04      NaN
+2027-01-11    60.24
+2027-01-18    60.11
+2027-01-25    59.99
+Freq: 7D
+
+5. broadcasting: the same C-index, much faster
+same answer: True, about 23x faster
+
+6. percentiles and correlation
+[1.01 2.42 5.61]
+0.21
