@@ -33,3 +33,7 @@ The workflow files in `lab/.github/` are teaching examples. GitHub runs only wor
 ## Data and safety
 
 There is no competition data and no patient data here. Every patient in the code is invented. This is a teaching project. It is not medical advice or a medical device.
+
+## License
+
+The book and the code are released under the [MIT License](LICENSE).
