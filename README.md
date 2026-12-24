@@ -34,6 +34,15 @@ The workflow files in `lab/.github/` are teaching examples. GitHub runs only wor
 
 There is no competition data and no patient data here. Every patient in the code is invented. This is a teaching project. It is not medical advice or a medical device.
 
+## The competition notebook
+
+[`notebook/novartis_final.ipynb`](notebook/novartis_final.ipynb) is the notebook behind the 0.67 public score. It needs the competition data from Kaggle, which is not included here. Rows listing individual test patients were removed from its saved output; the code is unchanged.
+
+Two things to know before running it:
+
+- The XGBoost `survival:cox` scores in it (0.6015 and 0.6024 or lower) are not a fair test, because censored patients were labelled as progressed. The submitted model does not use XGBoost.
+- "Run All" also adds the section 4.2 trajectory features, which gives a different submission file. Skip that cell to rebuild the submitted model.
+
 ## License
 
 The book and the code are released under the [MIT License](LICENSE).
