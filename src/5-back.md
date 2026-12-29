@@ -59,9 +59,10 @@ Every skill in the presentation, where this book teaches it, and how honestly it
 | Day 30 and day 60 landmarks | Drop earlier progressors | Nobody progresses before day 100. Use windows inside days 0–99 | 13 |
 | Competing risks | Worth testing | Not possible: no separate label for death | 13 |
 | Lockbox | Confirms a +0.02 gain | Too small for that. Use it as a veto | 13 |
+| XGBoost Cox (0.6015, and 0.6024 or lower) | Rejected, because “tuning can hurt” | Scores not valid: censored patients were labelled as progressed. Awaiting a rerun | 9, 12 |
 | Submission | A file you upload | A notebook that Kaggle reruns | 11 |
 
-Your own results (0.6246, 0.67, 0.6257, 0.6274, 0.6237, 0.6201 and 0.6024) are kept exactly as you recorded them. They come from your notebook and could not be rechecked here.
+Your own results (0.6246, 0.67, 0.6257, 0.6274, 0.6237, 0.6201, 0.6015 and 0.6024) are kept exactly as you recorded them. They come from your notebook and could not be rechecked here. Two of them, 0.6015 and 0.6024, are the XGBoost Cox scores. They are kept only as a record and are **not valid results**, because the training labels were wrong (Chapter 9).
 
 ## Appendix C. Glossary
 

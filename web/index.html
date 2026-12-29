@@ -947,13 +947,80 @@ library. In <code>survival:cox</code> mode, it learns tree splits that
 improve a Cox-style survival objective.</p>
 <p><strong>Result in this project:</strong></p>
 <ul>
-<li>Tuned XGBoost <code>survival:cox</code>: <strong>≤
-0.6024</strong></li>
-<li>Worse than untuned.</li>
-<li><strong>Rejected.</strong></li>
+<li>Untuned XGBoost <code>survival:cox</code>: 0.6015. <strong>Not
+valid.</strong></li>
+<li>Tuned XGBoost <code>survival:cox</code>: 0.6024 or lower.
+<strong>Not valid.</strong></li>
+<li><strong>Verdict: awaiting a rerun.</strong> The model has been
+neither adopted nor fairly rejected.</li>
 </ul>
-<p>Lesson: tuning does not always help. More tuning can overfit the
-validation folds and make the model worse on unseen patients.</p>
+<div class="fix">
+<p><strong>Corrected in this edition.</strong> Earlier text said this
+model was rejected, and drew the lesson that tuning can hurt. Neither
+claim holds, because the training labels were wrong. Every censored
+patient was labelled as if they had progressed.</p>
+</div>
+<p><strong>What went wrong.</strong> In <code>survival:cox</code> mode,
+XGBoost takes one number per patient, and the <em>sign</em> of that
+number carries the censoring:</p>
+<ul>
+<li><strong>Positive</strong> time: the patient progressed on that
+day.</li>
+<li><strong>Negative</strong> time: the patient was censored on that
+day.</li>
+</ul>
+<p>The notebook gave every patient a positive time. It did pass the
+censoring separately, as a lower and an upper bound, but only the AFT
+mode reads those bounds. The Cox mode ignores them and gives no
+warning.</p>
+<p>Take Meera from Chapter 3, who moved away on day 290, still
+stable:</p>
+<div class="scroll" tabindex="0" role="group" aria-label="Table"><table>
+
+<thead>
+<tr class="header">
+<th>Patient</th>
+<th>What we know</th>
+<th>Correct label</th>
+<th>Label the notebook gave</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Progressed on day 290</td>
+<td>Got worse on day 290</td>
+<td><code>290</code></td>
+<td><code>290</code></td>
+</tr>
+<tr class="even">
+<td>Meera, censored on day 290</td>
+<td>Still stable on day 290, unknown after</td>
+<td><code>-290</code></td>
+<td><code>290</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>With the notebook’s label, the model was taught that Meera got worse
+on day 290. The same happened to all 540 censored patients, almost half
+of the 1,146.</p>
+<p><strong>What the scores can tell us.</strong> The scoring used the
+correct outcomes, but the model had learned from wrong ones. So 0.6015
+and 0.6024 describe a wrongly taught model. They do not show how good
+XGBoost Cox is, or whether tuning helps it. The corrected score could be
+higher or lower, and we will not guess.</p>
+<p><strong>The repair</strong> is one line, used as the label when
+training:</p>
+<blockquote>
+<p><code>label = np.where(event == 1, time, -time)</code></p>
+</blockquote>
+<p>The notebook then has to be rerun on Kaggle, where the competition
+data is. Until then, there is no valid score to report.</p>
+<p><strong>Were the other models affected?</strong> No. Cox and
+CoxBoost2 receive the progressed-or-censored flag directly, and AFT
+reads the bounds. The submitted ensemble does not use XGBoost.</p>
+<p>Lesson: <strong>check how each library expects censoring to be
+written.</strong> A wrong label may raise no error. The model still
+trains and still prints a believable score.</p>
 <h3 id="model-4-xgboost-survival-aft">Model 4 — XGBoost survival:
 AFT</h3>
 <p><strong>AFT</strong> means <strong>Accelerated Failure Time</strong>.
@@ -972,10 +1039,10 @@ enough.</li>
 <p><strong>Decision:</strong> <strong>Rejected</strong> as an addition,
 because the best 3-way ensemble cleared the 2-way ensemble by only
 <strong>+0.003</strong>, below the +0.01 bar.</p>
-<h3 id="why-so-many-models-were-tried-and-rejected">Why so many models
-were tried and rejected</h3>
+<h3 id="why-so-many-experiments-did-not-make-it">Why so many experiments
+did not make it</h3>
 <p>This is normal, good science. The textbook does not hide failures.
-Each rejection teaches a rule:</p>
+Each one teaches a rule:</p>
 <div class="scroll" tabindex="0" role="group" aria-label="Table"><table>
 
 <thead>
@@ -987,9 +1054,9 @@ Each rejection teaches a rule:</p>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Tuned XGBoost Cox</td>
-<td>≤ 0.6024</td>
-<td>Tuning can hurt.</td>
+<td>XGBoost Cox, untuned and tuned</td>
+<td>Not valid, awaiting a rerun</td>
+<td>Check how the library expects censoring to be written.</td>
 </tr>
 <tr class="even">
 <td>XGBoost AFT</td>
@@ -1174,9 +1241,10 @@ id="chapter-12.-what-we-learned-what-we-rejected-and-what-comes-next">Chapter
 <td>Rejected, below +0.01 bar</td>
 </tr>
 <tr class="even">
-<td>Tuned XGBoost Cox</td>
-<td>≤ 0.6024</td>
-<td>Rejected</td>
+<td>XGBoost Cox, untuned and tuned</td>
+<td>No valid score (0.6015 and ≤ 0.6024 used wrong censoring
+labels)</td>
+<td>Undecided, awaiting a rerun</td>
 </tr>
 <tr class="odd">
 <td>Section 4.2 v1 audit</td>
@@ -5326,6 +5394,13 @@ What Changed from the First Edition</h2>
 <td>13</td>
 </tr>
 <tr class="even">
+<td>XGBoost Cox (0.6015, and 0.6024 or lower)</td>
+<td>Rejected, because “tuning can hurt”</td>
+<td>Scores not valid: censored patients were labelled as progressed.
+Awaiting a rerun</td>
+<td>9, 12</td>
+</tr>
+<tr class="odd">
 <td>Submission</td>
 <td>A file you upload</td>
 <td>A notebook that Kaggle reruns</td>
@@ -5333,9 +5408,12 @@ What Changed from the First Edition</h2>
 </tr>
 </tbody>
 </table></div>
-<p>Your own results (0.6246, 0.67, 0.6257, 0.6274, 0.6237, 0.6201 and
-0.6024) are kept exactly as you recorded them. They come from your
-notebook and could not be rechecked here.</p>
+<p>Your own results (0.6246, 0.67, 0.6257, 0.6274, 0.6237, 0.6201,
+0.6015 and 0.6024) are kept exactly as you recorded them. They come from
+your notebook and could not be rechecked here. Two of them, 0.6015 and
+0.6024, are the XGBoost Cox scores. They are kept only as a record and
+are <strong>not valid results</strong>, because the training labels were
+wrong (Chapter 9).</p>
 <h2 id="appendix-c.-glossary">Appendix C. Glossary</h2>
 <p>The first part of this glossary is yours. The second part adds the
 engineering words.</p>
@@ -5682,19 +5760,23 @@ them.</td>
 </tr>
 <tr class="even">
 <td><strong>Rejections</strong></td>
-<td>XGBoost Cox, AFT addition, Section 4.2 all documented as
-rejected.</td>
+<td>AFT addition and Section 4.2 documented as rejected.</td>
 </tr>
 <tr class="odd">
+<td><strong>Awaiting a rerun</strong></td>
+<td>XGBoost Cox. Its scores are not valid, because censored patients
+were labelled as progressed.</td>
+</tr>
+<tr class="even">
 <td><strong>Submission</strong></td>
 <td>Revised submission scored <strong>0.67</strong> public. Section 4.1
 only.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Textbook</strong></td>
 <td>This case-based study guide records the full story.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Second edition</strong></td>
 <td>Corrected against the competition data. Engineering chapters and
 tested code added.</td>
