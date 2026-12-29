@@ -577,11 +577,41 @@ Think of it as: first model makes a rough ranking, second model fixes its bigges
 
 **Result in this project:**
 
-- Tuned XGBoost `survival:cox`: **≤ 0.6024**
-- Worse than untuned.
-- **Rejected.**
+- Untuned XGBoost `survival:cox`: 0.6015. **Not valid.**
+- Tuned XGBoost `survival:cox`: 0.6024 or lower. **Not valid.**
+- **Verdict: awaiting a rerun.** The model has been neither adopted nor fairly rejected.
 
-Lesson: tuning does not always help. More tuning can overfit the validation folds and make the model worse on unseen patients.
+::: fix
+**Corrected in this edition.** Earlier text said this model was rejected, and drew the lesson that tuning can hurt. Neither claim holds, because the training labels were wrong. Every censored patient was labelled as if they had progressed.
+:::
+
+**What went wrong.** In `survival:cox` mode, XGBoost takes one number per patient, and the *sign* of that number carries the censoring:
+
+- **Positive** time: the patient progressed on that day.
+- **Negative** time: the patient was censored on that day.
+
+The notebook gave every patient a positive time. It did pass the censoring separately, as a lower and an upper bound, but only the AFT mode reads those bounds. The Cox mode ignores them and gives no warning.
+
+Take Meera from Chapter 3, who moved away on day 290, still stable:
+
+| Patient | What we know | Correct label | Label the notebook gave |
+|---|---|---|---|
+| Progressed on day 290 | Got worse on day 290 | `290` | `290` |
+| Meera, censored on day 290 | Still stable on day 290, unknown after | `-290` | `290` |
+
+With the notebook’s label, the model was taught that Meera got worse on day 290. The same happened to all 540 censored patients, almost half of the 1,146.
+
+**What the scores can tell us.** The scoring used the correct outcomes, but the model had learned from wrong ones. So 0.6015 and 0.6024 describe a wrongly taught model. They do not show how good XGBoost Cox is, or whether tuning helps it. The corrected score could be higher or lower, and we will not guess.
+
+**The repair** is one line, used as the label when training:
+
+> `label = np.where(event == 1, time, -time)`
+
+The notebook then has to be rerun on Kaggle, where the competition data is. Until then, there is no valid score to report.
+
+**Were the other models affected?** No. Cox and CoxBoost2 receive the progressed-or-censored flag directly, and AFT reads the bounds. The submitted ensemble does not use XGBoost.
+
+Lesson: **check how each library expects censoring to be written.** A wrong label may raise no error. The model still trains and still prints a believable score.
 
 ### Model 4 — XGBoost survival: AFT
 
@@ -598,13 +628,13 @@ If a feature has an “acceleration factor” of 0.5, time runs twice as fast to
 
 **Decision:** **Rejected** as an addition, because the best 3-way ensemble cleared the 2-way ensemble by only **+0.003**, below the +0.01 bar.
 
-### Why so many models were tried and rejected
+### Why so many experiments did not make it
 
-This is normal, good science. The textbook does not hide failures. Each rejection teaches a rule:
+This is normal, good science. The textbook does not hide failures. Each one teaches a rule:
 
 | Experiment | Result | Lesson |
 |---|---|---|
-| Tuned XGBoost Cox | ≤ 0.6024 | Tuning can hurt. |
+| XGBoost Cox, untuned and tuned | Not valid, awaiting a rerun | Check how the library expects censoring to be written. |
 | XGBoost AFT | 0.6237 with §4.2 | Good alone, not enough as an addition. |
 | §4.2 trajectories | +0.001 | Clean ≠ useful. |
 | §4.2 v1 audit | Vacuous | A test that cannot fail is not a test. |
@@ -740,7 +770,7 @@ The `submission.csv` synced in some workspaces still shows old **0.64** predicti
 | Section 4.1 ensemble (submitted) | 0.6246 OOF / 0.67 public | **Adopted** |
 | + Section 4.2 trajectories (71 features) | 0.6257 (+0.001) | Tested, clean, rejected |
 | + AFT as 3rd ensemble member | 0.6274 (+0.003 over 2-way) | Rejected, below +0.01 bar |
-| Tuned XGBoost Cox | ≤ 0.6024 | Rejected |
+| XGBoost Cox, untuned and tuned | No valid score (0.6015 and ≤ 0.6024 used wrong censoring labels) | Undecided, awaiting a rerun |
 | Section 4.2 v1 audit | Vacuous | Rejected, fixed in v2 |
 
 ### Five lessons that transfer to any project
@@ -3155,9 +3185,10 @@ Every skill in the presentation, where this book teaches it, and how honestly it
 | Day 30 and day 60 landmarks | Drop earlier progressors | Nobody progresses before day 100. Use windows inside days 0–99 | 13 |
 | Competing risks | Worth testing | Not possible: no separate label for death | 13 |
 | Lockbox | Confirms a +0.02 gain | Too small for that. Use it as a veto | 13 |
+| XGBoost Cox (0.6015, and 0.6024 or lower) | Rejected, because “tuning can hurt” | Scores not valid: censored patients were labelled as progressed. Awaiting a rerun | 9, 12 |
 | Submission | A file you upload | A notebook that Kaggle reruns | 11 |
 
-Your own results (0.6246, 0.67, 0.6257, 0.6274, 0.6237, 0.6201 and 0.6024) are kept exactly as you recorded them. They come from your notebook and could not be rechecked here.
+Your own results (0.6246, 0.67, 0.6257, 0.6274, 0.6237, 0.6201, 0.6015 and 0.6024) are kept exactly as you recorded them. They come from your notebook and could not be rechecked here. Two of them, 0.6015 and 0.6024, are the XGBoost Cox scores. They are kept only as a record and are **not valid results**, because the training labels were wrong (Chapter 9).
 
 ## Appendix C. Glossary
 
@@ -3250,7 +3281,8 @@ The first part of this glossary is yours. The second part adds the engineering w
 | **Ensemble** | Combined complementary models; OOF 0.6246. |
 | **Section 4.2 v1** | Trajectory features proposed; audit found vacuous. |
 | **Section 4.2 v2** | Audit fixed; all 13,938 rows checked, none after day 99; gain +0.001. |
-| **Rejections** | XGBoost Cox, AFT addition, Section 4.2 all documented as rejected. |
+| **Rejections** | AFT addition and Section 4.2 documented as rejected. |
+| **Awaiting a rerun** | XGBoost Cox. Its scores are not valid, because censored patients were labelled as progressed. |
 | **Submission** | Revised submission scored **0.67** public. Section 4.1 only. |
 | **Textbook** | This case-based study guide records the full story. |
 | **Second edition** | Corrected against the competition data. Engineering chapters and tested code added. |
